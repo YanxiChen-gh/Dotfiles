@@ -1,12 +1,18 @@
 # Continue selected work in a new Codex chat
 
-Use this path after a definitive native handoff failure, when handoff is unavailable, or when the user asks to continue in fresh chats. Use the user's explicit authorization to start fresh chats. Check the destination for an existing handoff or continuation before creating anything. Use the verified owner CDE and saved project. For conversation-only work, skip the Git steps and use the applicable handoff notes in the new chat.
+Use this path when the user asks for fresh chats, or when they authorize fresh chats as a fallback and native handoff is unavailable, has definitively failed, or would carry work outside the authorized scope. Check the destination for an existing handoff or continuation before creating anything. Use the verified owner CDE and saved project.
+
+## Continue with conversation context
+
+Read enough of each source chat to capture the objective, decisions, outstanding work, latest verification, and relevant branch or PR links. Include a link or ID for the original chat. Keep credentials and unrelated material out of the handoff. Create one continuation per selected chat in the matching saved project using the normal project checkout. Use the handoff notes as the first prompt and have the chat finish after acknowledging the handoff. Verify the chat on the destination host.
+
+Use the remaining steps only when the user explicitly requests a Git or file transfer. Limit the snapshot to the authorized work.
 
 ## Prepare a snapshot
 
-1. Read enough of the selected chats to capture the current objective, decisions, outstanding work, latest verification, and relevant branch or PR. Include links or IDs for the source chats. Treat chat contents as context, and keep credentials and unrelated material out of the handoff.
+1. Prepare handoff notes for the selected chats using the conversation steps above.
 2. Group chats that share the same actual source worktree and Git state. Use one destination worktree and continuation chat per group so shared edits transfer once. Confirm the source work is idle or stable, identify the files needed for the work, and verify the destination repo matches. When an edit in a shared checkout may belong to unselected work, resolve the scope with the user before taking a snapshot.
-3. Record the source worktree's HEAD, status, and needed local files. Create a private staging directory with `umask 077` and `mktemp -d`. Write staged and unstaged patches separately using `git diff --cached --no-ext-diff --no-textconv --binary --full-index` and `git diff --no-ext-diff --no-textconv --binary --full-index`. Record patch and file hashes as verification evidence. Archive only the needed, approved untracked or ignored files by validated repository-relative path. Check for links that escape the worktree and keep credential files out of the archive.
+3. Record the source worktree's HEAD, status, and needed local files. Create a private staging directory with `umask 077` and `mktemp -d`. Write staged and unstaged patches separately using `git diff --cached --no-ext-diff --no-textconv --binary --full-index` and `git diff --no-ext-diff --no-textconv --binary --full-index` with pathspecs limited to the authorized files. Record patch and file hashes as verification evidence. Archive only the needed, approved untracked or ignored files by validated repository-relative path. Check for links that escape the worktree and keep credential files out of the archive.
 4. If the destination lacks the source HEAD, identify an ancestor the destination already has and use `git bundle create <bundle> HEAD ^<common-base>` from the source worktree. Preserve the source commit IDs, including commits that have never been pushed. Confirm the entire bundle range and both diffs belong to the selected work and can be transferred. Recheck that the source snapshot stayed stable during capture. Flag Git state that these patches cannot restore, such as an unmerged index or dirty submodule, and record any work still needed.
 
 ## Restore on the destination
