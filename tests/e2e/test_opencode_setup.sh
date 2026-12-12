@@ -238,13 +238,13 @@ with open(sys.argv[1], encoding="utf-8") as file:
     config = json.load(file)
 
 assert config["$schema"] == "https://opencode.ai/config.json"
-assert config["model"] == "openai/gpt-5.6-sol"
+assert config["model"] == "openai/gpt-6.3-astra"
 assert config["compaction"] == {"prune": True}
 assert config["command"]["checkpoint"]["description"] == "Checkpoint context and continue in the same session"
 assert config["agent"]["build"]["variant"] == "high"
 assert config["agent"]["plan"]["variant"] == "high"
 assert config["agent"]["general"]["variant"] == "high"
-assert config["agent"]["explore"]["variant"] == "medium"
+assert config["agent"]["explore"]["variant"] == "high"
 assert "opencode-claude-auth@1.5.4" in config["plugin"]
 assert "provider" not in config
 PY
