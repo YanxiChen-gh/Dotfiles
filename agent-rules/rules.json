@@ -62,13 +62,10 @@
     },
     "verification-and-handoff": {
       "body": "verification-and-handoff.md",
-      "scope": "work",
-      "comment": "Work PR handoff guidance.",
       "targets": {}
     },
     "local-dev-environment": {
       "body": "local-dev-environment.md",
-      "scope": "work",
       "targets": {
         "cursor": {
           "file": "local-dev-environment.mdc",
@@ -76,50 +73,60 @@
           "alwaysApply": false
         }
       }
-    },
-    "mcp-preferences": {
-      "body": "mcp-preferences.md",
-      "scope": "work",
-      "comment": "Codex-only: Cursor already carries the Glean bit via the hand-authored use-glean-mcp-for-google-docs.mdc.",
-      "targets": {}
-    },
-    "vanta-work": {
-      "body": "vanta-work.md",
-      "scope": "work",
-      "targets": {
-        "cursor": {
-          "file": "vanta-work.mdc",
-          "description": "Standing approval and other personal agent behavior for Vanta work repositories.",
-          "alwaysApply": true
-        }
-      }
     }
   },
   "codex": {
     "outputs": [
-      {"file": "codex/AGENTS.md", "scope": "personal"},
-      {"file": "codex/AGENTS-work.md", "scope": "work"}
+      {
+        "file": "codex/AGENTS.md"
+      }
     ],
     "title": "Codex Global Instructions",
-    "rules": ["writing-style", "autonomy", "vanta-work", "engineering-principles", "git-and-generated-files", "pr-authoring", "verification-and-handoff"],
+    "rules": [
+      "writing-style",
+      "autonomy",
+      "engineering-principles",
+      "git-and-generated-files",
+      "pr-authoring",
+      "verification-and-handoff",
+      "local-dev-environment"
+    ],
     "footer": "@RTK.md"
   },
   "claude": {
     "outputs": [
-      {"file": "claude/CLAUDE.md", "scope": "personal"},
-      {"file": "claude/CLAUDE-work.md", "scope": "work"}
+      {
+        "file": "claude/CLAUDE.md"
+      }
     ],
     "title": "User-Level Claude Code Instructions",
-    "rules": ["writing-style", "autonomy", "vanta-work", "engineering-principles", "git-and-generated-files", "pr-authoring", "verification-and-handoff"],
+    "rules": [
+      "writing-style",
+      "autonomy",
+      "engineering-principles",
+      "git-and-generated-files",
+      "pr-authoring",
+      "verification-and-handoff",
+      "local-dev-environment"
+    ],
     "footer": "@RTK.md"
   },
   "opencode": {
     "outputs": [
-      {"file": "opencode/AGENTS.md", "scope": "personal"},
-      {"file": "opencode/AGENTS-work.md", "scope": "work"}
+      {
+        "file": "opencode/AGENTS.md"
+      }
     ],
     "title": "OpenCode Global Instructions",
-    "rules": ["writing-style", "mcp-preferences", "autonomy", "vanta-work", "engineering-principles", "git-and-generated-files", "pr-authoring", "verification-and-handoff"],
+    "rules": [
+      "writing-style",
+      "autonomy",
+      "engineering-principles",
+      "git-and-generated-files",
+      "pr-authoring",
+      "verification-and-handoff",
+      "local-dev-environment"
+    ],
     "footer": ""
   }
 }

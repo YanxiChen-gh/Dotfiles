@@ -4,7 +4,7 @@
 # Place the worktree pool as a sibling of each repo (resolved relative to the repo
 # root) instead of treehouse's default of $HOME. This keeps worktrees on the same
 # filesystem as the repo, which the node_modules hardlink provisioning below
-# requires - $HOME is a separate device from /workspaces in the Ona CDE.
+# requires - $HOME may be a separate device from the repo checkout.
 root = "../"
 
 # Provision every freshly-created worktree so it's usable without a cold install:

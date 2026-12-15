@@ -80,31 +80,14 @@ fi
 if [ -d "$CURSOR_HOME_DIR/rules" ]; then
     echo "Checking Cursor rules..."
     mkdir -p "$CURSOR_DOTFILES/rules"
-    mkdir -p "$CURSOR_DOTFILES/rules-work"
-    
     for rule in "$CURSOR_HOME_DIR/rules"/*.mdc; do
         [ -f "$rule" ] || continue
         name=$(basename "$rule")
-        
         if [ -L "$rule" ]; then
             echo "  ℹ️  $name is symlinked (auto-sync)"
         else
-            # Determine if it's a work rule (prompt user)
-            if [ -t 0 ]; then
-                printf "  Is '$name' a work-specific rule? [y/N] "
-                read -r is_work_rule
-                if [ "$is_work_rule" = "y" ] || [ "$is_work_rule" = "Y" ]; then
-                    cp "$rule" "$CURSOR_DOTFILES/rules-work/$name"
-                    echo "  ✅ $name exported to rules-work/"
-                else
-                    cp "$rule" "$CURSOR_DOTFILES/rules/$name"
-                    echo "  ✅ $name exported to rules/"
-                fi
-            else
-                # Non-interactive: default to personal rules
-                cp "$rule" "$CURSOR_DOTFILES/rules/$name"
-                echo "  ✅ $name exported to rules/"
-            fi
+            cp "$rule" "$CURSOR_DOTFILES/rules/$name"
+            echo "  ✅ $name exported to rules/"
         fi
     done
 else

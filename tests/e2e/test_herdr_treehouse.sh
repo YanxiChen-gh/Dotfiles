@@ -53,7 +53,6 @@ TRANSPORT_FAILURE="$TMP/transport-failure"
 TREEHOUSE_STARTED="$TMP/treehouse-started"
 TREEHOUSE_RELEASE="$TMP/treehouse-release"
 AGENT_READY="$TMP/agent-ready"
-MCP_READY="$TMP/mcp-ready"
 PROMPT_LOG="$TMP/prompt.log"
 PROMPT_INPUT="$TMP/prompt-input.py"
 FZF_INPUT_LOG="$TMP/fzf-input.log"
@@ -63,7 +62,6 @@ GH_LOG="$TMP/gh.log"
 
 mkdir -p "$HOME_DIR/.local/bin" "$HOME_DIR/.omp/agent" "$MAIN" "$OTHER" "${ACQUIRED%/*}" "${NEWLINE_ACQUIRED%/*}" "${OTHER_ACQUIRED%/*}" "$CONFIGURED_REPO" "$CANONICAL_REPO" "$IMPLICIT_REPO" "$NESTED_NON_REPO" "$DUPLICATE_REPO_A" "$DUPLICATE_REPO_B" "$CLONE_ROOT" "$HERDR_STATE"
 : > "$HOME_DIR/.omp/agent/.dotfiles-ready"
-printf '%s\n' '{"mcpServers":{"glean_default":{"type":"http","url":"https://example.invalid/mcp"}}}' > "$HOME_DIR/.omp/agent/mcp.json"
 
 git -C "$MAIN" init -q
 git -C "$MAIN" config user.name test
@@ -179,7 +177,6 @@ case "$1 $2" in
     [ "$#" -eq 7 ] || exit 8
     [ "${FAKE_AGENT_WAIT_FAILURE:-0}" = 0 ] || exit 1
     : > "$FAKE_AGENT_READY"
-    if [ "$4" = "--regex" ] && [ "$5" = "Connected.*glean_default" ]; then : > "$FAKE_MCP_READY"; fi
     printf '%s\n' "{\"result\":{\"matched_line\":\"$5\",\"pane_id\":\"$pane_id\"}}"
     ;;
   "agent get")
@@ -193,7 +190,6 @@ case "$1 $2" in
   "agent prompt")
     [ "$#" -eq 4 ] || exit 8
     [ -e "$FAKE_AGENT_READY" ] || exit 9
-    if [ "${FAKE_REQUIRE_MCP_READY:-0}" = 1 ]; then [ -e "$FAKE_MCP_READY" ] || exit 10; fi
     printf '%s\0' "$4" >> "$FAKE_PROMPT_LOG"
     ;;
   "pane run")
@@ -326,9 +322,9 @@ case "$1 $2" in
   "repo view")
     [ "${FAKE_GH_FAILURE:-}" != "view" ] || exit 1
     if [ "${3:-}" = "--json" ]; then
-      name_with_owner="${FAKE_GH_LOCAL_NAME_WITH_OWNER:-VantaInc/parent-repo}"
+      name_with_owner="${FAKE_GH_LOCAL_NAME_WITH_OWNER:-example-org/parent-repo}"
     else
-      name_with_owner="${FAKE_GH_NAME_WITH_OWNER:-VantaInc/cloned-repo}"
+      name_with_owner="${FAKE_GH_NAME_WITH_OWNER:-example-org/cloned-repo}"
     fi
     printf '{"nameWithOwner":"%s","name":"%s"}\n' \
       "$name_with_owner" \
@@ -410,7 +406,7 @@ reset_state() {
   : > "$GH_LOG"
   write_treehouse_state
   rm -rf "$CLONED_REPO" "$NESTED_CLONE_ROOT" "$LOCAL_DEFAULT_HOME" "$DEEP_HOME_PARENT"
-  rm -f "$HERDR_STATE"/*.open "$WORKSPACE_LIST" "$WORKSPACE_LIST_FAILURE" "$TRANSPORT_FAILURE" "$TREEHOUSE_STARTED" "$TREEHOUSE_RELEASE" "$AGENT_READY" "$MCP_READY" "$TMP/split-failure" "$TMP/metadata-failure"
+  rm -f "$HERDR_STATE"/*.open "$WORKSPACE_LIST" "$WORKSPACE_LIST_FAILURE" "$TRANSPORT_FAILURE" "$TREEHOUSE_STARTED" "$TREEHOUSE_RELEASE" "$AGENT_READY" "$TMP/split-failure" "$TMP/metadata-failure"
 }
 
 export FAKE_HERDR_LOG="$HERDR_LOG"
@@ -422,7 +418,6 @@ export FAKE_ACQUIRED="$ACQUIRED"
 export FAKE_TRANSPORT_FAILURE="$TRANSPORT_FAILURE"
 export FAKE_TREEHOUSE_STARTED="$TREEHOUSE_STARTED"
 export FAKE_AGENT_READY="$AGENT_READY"
-export FAKE_MCP_READY="$MCP_READY"
 export FAKE_PROMPT_LOG="$PROMPT_LOG"
 export FAKE_FZF_INPUT_LOG="$FZF_INPUT_LOG"
 export FAKE_CURRENT_REPOSITORY="$MAIN"
@@ -766,13 +761,12 @@ assert_not_log "workspace create" "$HERDR_LOG"
 # available, without relying on the host fixture's repository layout.
 reset_state
 HOME="$HOME_DIR" \
-IS_ON_ONA=true \
-CURSOR_CLOUD=0 \
+CURSOR_CLOUD=1 \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 HERDR_REPO_ROOTS="$CLONE_ROOT" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_CANCEL=checkout \
   "$LAUNCHER" --select
@@ -787,7 +781,7 @@ HERDR_REPO_ROOTS="$CLONE_ROOT" \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$ROOT_MISSING_HOME" \
 FAKE_FZF_CANCEL=checkout \
   "$LAUNCHER" --select
@@ -797,13 +791,12 @@ assert_log "$(printf '%s\t%s' "$ROOT_MISSING_HOME" "$ROOT_MISSING_HOME")" "$FZF_
 # discovery.
 reset_state
 HOME="$HOME_DIR" \
-IS_ON_ONA=false \
 CURSOR_CLOUD=0 \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 HERDR_REPO_ROOTS="$CLONE_ROOT" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_CANCEL=checkout \
   "$LAUNCHER" --select
@@ -814,31 +807,29 @@ assert_log "$(printf '%s\t%s' "$LOCAL_DEFAULT_HOME" "$LOCAL_DEFAULT_HOME")" "$FZ
 # confirmed, then continues through the normal shared-checkout path.
 reset_state
 HOME="$HOME_DIR" \
-IS_ON_ONA=false \
 CURSOR_CLOUD=0 \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "repo clone VantaInc/cloned-repo $LOCAL_CLONED_REPO" "$GH_LOG"
+wait_for_log "repo clone example-org/cloned-repo $LOCAL_CLONED_REPO" "$GH_LOG"
 wait_for_log "workspace create --cwd $LOCAL_CLONED_REPO --no-focus --env DOTFILES_HERDR_TASK_WORKSPACE=1" "$HERDR_LOG"
 
 # An explicit nested repo home remains selectable even when none of its
 # directories exist yet; Clone creates the complete path.
 reset_state
 HOME="$HOME_DIR" \
-IS_ON_ONA=false \
 CURSOR_CLOUD=0 \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 HERDR_REPO_HOME="$DEEP_REPO_HOME" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "repo clone VantaInc/cloned-repo $DEEP_CLONED_REPO" "$GH_LOG"
+wait_for_log "repo clone example-org/cloned-repo $DEEP_CLONED_REPO" "$GH_LOG"
 wait_for_log "workspace create --cwd $DEEP_CLONED_REPO --no-focus --env DOTFILES_HERDR_TASK_WORKSPACE=1" "$HERDR_LOG"
 
 
@@ -920,12 +911,12 @@ HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 HERDR_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="https://github.com/VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="https://github.com/example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "repo view https://github.com/VantaInc/cloned-repo --json nameWithOwner,name" "$GH_LOG"
-wait_for_log "repo clone VantaInc/cloned-repo $CLONED_REPO" "$GH_LOG"
+wait_for_log "repo view https://github.com/example-org/cloned-repo --json nameWithOwner,name" "$GH_LOG"
+wait_for_log "repo clone example-org/cloned-repo $CLONED_REPO" "$GH_LOG"
 wait_for_log "workspace create --cwd $CLONED_REPO --no-focus --env DOTFILES_HERDR_TASK_WORKSPACE=1" "$HERDR_LOG"
 wait_for_log "workspace report-metadata test-workspace --source dotfiles:checkout --token repo=cloned-repo --token worktree=primary --token checkout=$CLONED_CHECKOUT_ID" "$HERDR_LOG"
 
@@ -939,11 +930,11 @@ HERDR_REPO_HOME="$CLONE_ROOT" \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "repo view https://github.com/VantaInc/cloned-repo.git --json nameWithOwner" "$GH_LOG"
+wait_for_log "repo view https://github.com/example-org/cloned-repo.git --json nameWithOwner" "$GH_LOG"
 assert_not_log "repo clone" "$GH_LOG"
 wait_for_log "workspace create --cwd $CLONED_REPO --no-focus --env DOTFILES_HERDR_TASK_WORKSPACE=1" "$HERDR_LOG"
 
@@ -957,28 +948,28 @@ HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 FAKE_GH_FAILURE=clone \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$CLONE_ROOT" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "notification show New task workspace failed --body GitHub could not clone VantaInc/cloned-repo." "$HERDR_LOG"
+wait_for_log "notification show New task workspace failed --body GitHub could not clone example-org/cloned-repo." "$HERDR_LOG"
 assert_not_log "workspace create" "$HERDR_LOG"
 
 # A non-repository collision nested inside another matching repository is
 # rejected instead of reusing the enclosing checkout.
 reset_state
 mkdir -p "$NESTED_CLONED_REPO"
-git -C "$MAIN" remote add origin https://github.com/VantaInc/cloned-repo.git
+git -C "$MAIN" remote add origin https://github.com/example-org/cloned-repo.git
 HOME="$HOME_DIR" \
 HERDR_BIN_PATH="$TMP/herdr" \
 HERDR_ACTIVE_PANE_CWD="$LINKED" \
 HERDR_REPO_HOME="$NESTED_CLONE_ROOT" \
 FAKE_FZF_REPOSITORY="__clone__" \
-FAKE_FZF_GITHUB_REPOSITORY="VantaInc/cloned-repo" \
+FAKE_FZF_GITHUB_REPOSITORY="example-org/cloned-repo" \
 FAKE_FZF_REPO_HOME="$NESTED_CLONE_ROOT" \
 FAKE_FZF_CHECKOUT="Primary checkout" \
   "$LAUNCHER" --select
-wait_for_log "notification show New task workspace failed --body Clone destination already exists and is not VantaInc/cloned-repo: $NESTED_CLONED_REPO" "$HERDR_LOG"
+wait_for_log "notification show New task workspace failed --body Clone destination already exists and is not example-org/cloned-repo: $NESTED_CLONED_REPO" "$HERDR_LOG"
 assert_not_log "repo clone" "$GH_LOG"
 assert_not_log "workspace create" "$HERDR_LOG"
 git -C "$MAIN" remote remove origin
@@ -1119,11 +1110,9 @@ HERDR_PROMPT_INPUT_PATH="$PROMPT_INPUT" \
 FAKE_FZF_CHECKOUT="Current checkout" \
 FAKE_FZF_PRIMARY="omp" \
 FAKE_INITIAL_PROMPT="$omp_prompt" \
-FAKE_REQUIRE_MCP_READY=1 \
   "$LAUNCHER" --select
 wait_for_log "pane run test-pane cd $TMP/linked\\'quoted && clear; env PI_FORCE_HYPERLINKS=1 omp" "$HERDR_LOG"
 wait_for_log "agent wait test-pane --until idle --timeout 30000" "$HERDR_LOG"
-wait_for_log "pane wait-output test-pane --regex Connected.*glean_default --timeout 10000" "$HERDR_LOG"
 wait_for_log "agent prompt test-pane leading" "$HERDR_LOG"
 assert_not_log "omp @" "$HERDR_LOG"
 for _ in $(seq 1 500); do
@@ -1192,7 +1181,7 @@ while IFS= read -r action; do
   printf '%s\n' "$action" > "$actions/$count"
 done <<EOF
 Repository||+ Clone GitHub repository...	__clone__
-GitHub repository||VantaInc/cloned-repo
+GitHub repository||example-org/cloned-repo
 Repo home||$CLONE_ROOT	$CLONE_ROOT
 Checkout|left|
 Repo home|left|
@@ -1233,7 +1222,7 @@ Repository path||$OTHER
 Checkout|left|
 Repository path|alt-left|
 Repository||+ Clone GitHub repository...	__clone__
-GitHub repository||VantaInc/cloned-repo
+GitHub repository||example-org/cloned-repo
 Checkout|left|
 GitHub repository|alt-left|
 Repository|cancel|

@@ -79,6 +79,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="$HOME/.rvm/bin:$PATH"
 export PATH="$GOPATH/bin:$PATH"
 export PATH="/usr/local/bin:$PATH"
+# Homebrew on Apple silicon (guarded; Intel Macs use /usr/local above)
+[ -d /opt/homebrew/bin ] && export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 export PATH="/usr/local/go/bin:$PATH"
 
 # Java (cross-platform)
@@ -203,13 +205,13 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # ------------------- Local Overrides ------------------------
 # Machine-specific config (not tracked in git)
-# Use this for: WORK_MACHINE=1, API keys, local paths, etc.
+# Use this for API keys, local paths, etc.
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
 # ------------------- Dotfiles on PATH ------------------------
 # Picks up sync-claude-skills-to-repo.sh and other repo-root scripts.
 # 1) If this .zshrc is symlinked from the repo (install.sh), use that directory.
-# 2) Else common clone locations (Gitpod uses ~/.dotfiles).
+# 2) Else common clone locations.
 # Override in ~/.zshrc.local: export DOTFILES_DIR=/your/path
 if [ -z "$DOTFILES_DIR" ]; then
     _df_from_zshrc="${${(%):-%x}:A:h}"
@@ -230,9 +232,4 @@ fi
 
 if [ -f "$HOME/.config/herdr/launchers/session-hub-ensure.sh" ]; then
     sh "$HOME/.config/herdr/launchers/session-hub-ensure.sh"
-fi
-
-# ------------------- Work Configuration ------------------------
-if [ "$WORK_MACHINE" = "1" ] && [ -n "$DOTFILES_DIR" ] && [ -f "$DOTFILES_DIR/shell/work.sh" ]; then
-    source "$DOTFILES_DIR/shell/work.sh"
 fi

@@ -161,7 +161,7 @@ class AdapterFixture(unittest.TestCase):
                         HERDR_REPO_HOME=str(self.path / "repositories"),
                         HERDR_REPO_ROOTS=str(self.path / "aliases") + ":" + str(self.path / "other"),
                         HERDR_TREEHOUSE_SHELL_PATH=str(ROOT / "herdr/treehouse-task-shell.sh"),
-                        IS_ON_ONA="", CURSOR_CLOUD="", OMP_EXPERIMENT="0")
+                        CURSOR_CLOUD="", OMP_EXPERIMENT="0")
 
     def tearDown(self):
         (self.path / "workspace-open").unlink(missing_ok=True)
@@ -608,7 +608,7 @@ chmod +x "$HOME/.local/bin/omp-session-hub"
         self.env.update(HOME=str(self.home), PATH=str(self.bin) + os.pathsep + os.environ["PATH"],
                         FIXTURE=str(self.path), OMP_SESSION_HUB_REVISION=self.revision,
                         OMP_SESSION_HUB_SHA256=hashlib.sha256(self.archive.read_bytes()).hexdigest(),
-                        IS_ON_ONA="true", OMP_EXPERIMENT="1", ROOT=str(ROOT))
+                        CURSOR_CLOUD="1", OMP_EXPERIMENT="1", ROOT=str(ROOT))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -642,12 +642,11 @@ chmod +x "$HOME/.local/bin/omp-session-hub"
         self.install("linux", success=False)
         self.assertFalse((self.path / "install-args").exists())
 
-    def test_resume_hook_ensures_cde_only_and_uses_absolute_adapter(self):
+    def test_resume_hook_ensures_cursor_cloud_only_and_uses_absolute_adapter(self):
         AdapterFixture.executable(self.bin / "omp-session-hub", '#!/bin/sh\nprintf "%s\\n" "$*" >> "$FIXTURE/services"\n')
         subprocess.run(["sh", str(ROOT / "herdr/session-hub-ensure.sh")], env=self.env, check=True)
         self.assertEqual((self.path / "services").read_text().strip(), "service ensure hub --adapter " + str(ADAPTER))
         (self.path / "services").unlink()
-        self.env["IS_ON_ONA"] = ""
         self.env["CURSOR_CLOUD"] = ""
         subprocess.run(["sh", str(ROOT / "herdr/session-hub-ensure.sh")], env=self.env, check=True)
         self.assertFalse((self.path / "services").exists())

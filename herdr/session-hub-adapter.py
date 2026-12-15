@@ -102,7 +102,7 @@ def create(spec):
         if spec.get("cloneRepository"):
             root = spec.get("cloneRoot") or os.environ.get("HERDR_REPO_HOME")
             if not root:
-                root = "/workspaces" if os.environ.get("IS_ON_ONA") == "true" or os.environ.get("CURSOR_CLOUD") == "1" else str(Path.home() / "workspaces")
+                root = "/workspaces" if os.environ.get("CURSOR_CLOUD") == "1" else str(Path.home() / "workspaces")
             args += ["--clone-repository", spec["cloneRepository"], "--clone-root", str(Path(root).expanduser().absolute())]
         else:
             args += ["--repo-root", str(Path(spec["repository"]).expanduser().absolute())]

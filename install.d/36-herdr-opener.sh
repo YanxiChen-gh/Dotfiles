@@ -33,7 +33,7 @@ setup_herdr_opener_plugin() {
     if [ "$OS" != "linux" ]; then
         return 0
     fi
-    if [ "${IS_ON_ONA:-}" != "true" ] && [ "${HERDR_REMOTE_OPENER_SERVER:-}" != "1" ]; then
+    if [ "${HERDR_REMOTE_OPENER_SERVER:-}" != "1" ]; then
         return 0
     fi
     if ! command -v ss >/dev/null 2>&1; then

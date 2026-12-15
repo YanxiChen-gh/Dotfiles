@@ -454,7 +454,7 @@ def installed_shortcut_uses_config_source(base):
     fixture.installed.mkdir()
     setup = 'resolve_script_dir() { printf "%s\\n" "$FIXTURE_SOURCE"; }; . "$FIXTURE_SOURCE/install.d/10-helpers.sh"; . "$FIXTURE_SOURCE/install.d/30-system.sh"; setup_herdr_config'
     configured = subprocess.run(["sh", "-c", setup],
-                                env=dict(fixture.env, FIXTURE_SOURCE=str(ROOT), WORK_MACHINE="0"),
+                                env=dict(fixture.env, FIXTURE_SOURCE=str(ROOT)),
                                 text=True, capture_output=True, timeout=15)
     require(configured.returncode == 0, f"targeted setup failed: {configured.stderr}")
     with (fixture.home / ".config/herdr/config.toml").open("rb") as config_file:

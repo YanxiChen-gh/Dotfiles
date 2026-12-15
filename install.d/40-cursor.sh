@@ -6,7 +6,7 @@
 setup_cursor() {
     echo "Setting up Cursor IDE configuration..."
 
-    # Skip if Cursor is not installed (e.g., in Gitpod/Codespaces)
+    # Skip if Cursor is not installed
     if ! command -v cursor >/dev/null 2>&1 && [ ! -d "/Applications/Cursor.app" ] && [ ! -d "$HOME/.cursor" ]; then
         echo "ℹ️  Cursor not installed, skipping Cursor setup."
         return 0
@@ -33,38 +33,11 @@ setup_cursor() {
     mkdir -p "$cursor_user_dir"
     mkdir -p "$cursor_home_dir"
 
-    # Handle settings.json - merge with work settings if WORK_MACHINE=1
     if [ -f "$cursor_dotfiles/settings.json" ]; then
         echo "Setting up Cursor settings.json..."
         rm -f "$cursor_user_dir/settings.json"
-        
-        if [ "$WORK_MACHINE" = "1" ] && [ -f "$cursor_dotfiles/settings-work.json" ]; then
-            # Merge personal + work settings using Python
-            if command -v python3 >/dev/null 2>&1; then
-                python3 -c "
-import json
-with open('$cursor_dotfiles/settings.json') as f:
-    personal = json.load(f)
-with open('$cursor_dotfiles/settings-work.json') as f:
-    work = json.load(f)
-# Remove comment field from work settings
-work.pop('_comment', None)
-# Merge: work settings override personal
-merged = {**personal, **work}
-with open('$cursor_user_dir/settings.json', 'w') as f:
-    json.dump(merged, f, indent=4)
-"
-                echo "✅ settings.json created (personal + work merged)"
-            else
-                # Fallback: just use personal settings
-                ln -s "$cursor_dotfiles/settings.json" "$cursor_user_dir/settings.json"
-                echo "⚠️  Python not found, using personal settings only"
-            fi
-        else
-            # Personal machine: symlink personal settings
-            ln -s "$cursor_dotfiles/settings.json" "$cursor_user_dir/settings.json"
-            echo "✅ settings.json linked"
-        fi
+        ln -s "$cursor_dotfiles/settings.json" "$cursor_user_dir/settings.json"
+        echo "✅ settings.json linked"
     fi
 
     # Symlink keybindings.json
@@ -86,13 +59,8 @@ with open('$cursor_user_dir/settings.json', 'w') as f:
     for skill_dir in "$script_dir/shared-skills"/*; do
         [ -f "$skill_dir/SKILL.md" ] || continue
         target="$cursor_home_dir/skills/${skill_dir##*/}"
-        if [ "$WORK_MACHINE" = "1" ]; then
-            [ ! -e "$target" ] && [ ! -L "$target" ] || continue
-            mkdir -p "$cursor_home_dir/skills" && ln -s "$skill_dir" "$target" || return 1
-        elif [ -L "$target" ] && [ "$(readlink "$target")" = "$skill_dir" ]; then
-            # Herdr's installer also provides its troubleshooting skill on personal hosts.
-            [ "${skill_dir##*/}" = troubleshoot-herdr ] || rm -f "$target" || return 1
-        fi
+        [ ! -e "$target" ] && [ ! -L "$target" ] || continue
+        mkdir -p "$cursor_home_dir/skills" && ln -s "$skill_dir" "$target" || return 1
     done
 
     # Agent hooks (RTK shell rewrite for Cursor Agent)
@@ -103,46 +71,21 @@ with open('$cursor_user_dir/settings.json', 'w') as f:
         echo "✅ hooks.json linked (RTK preToolUse)"
     fi
 
-    # Symlink rules directory (merge personal + work rules)
-    if [ -d "$cursor_dotfiles/rules" ] || [ -d "$cursor_dotfiles/rules-work" ]; then
+    # Symlink personal rules
+    if [ -d "$cursor_dotfiles/rules" ]; then
         echo "Linking Cursor rules..."
         mkdir -p "$cursor_home_dir/rules"
-
         for rule in "$cursor_home_dir/rules"/*.mdc; do
             [ -L "$rule" ] || continue
             case "$(readlink "$rule")" in
-                "$cursor_dotfiles/rules/"*|"$cursor_dotfiles/rules-work/"*) rm -f "$rule" ;;
+                "$cursor_dotfiles/rules/"*) rm -f "$rule" ;;
             esac
         done
-        
-        # Link personal rules
-        if [ -d "$cursor_dotfiles/rules" ]; then
-            for rule in "$cursor_dotfiles/rules"/*.mdc; do
-                [ -f "$rule" ] || continue
-                name=$(basename "$rule")
-                link_dotfiles_file \
-                    "$rule" \
-                    "$cursor_home_dir/rules/$name" \
-                    "$cursor_dotfiles/rules/$name" \
-                    "$cursor_dotfiles/rules-work/$name" || return 1
-            done
-            echo "✅ personal rules linked"
-        fi
-        
-        # Link work rules only if WORK_MACHINE=1
-        if [ "$WORK_MACHINE" = "1" ] && [ -d "$cursor_dotfiles/rules-work" ]; then
-            for rule in "$cursor_dotfiles/rules-work"/*.mdc; do
-                [ -f "$rule" ] || continue
-                name=$(basename "$rule")
-                link_dotfiles_file \
-                    "$rule" \
-                    "$cursor_home_dir/rules/$name" \
-                    "$cursor_dotfiles/rules/$name" \
-                    "$cursor_dotfiles/rules-work/$name" || return 1
-            done
-            echo "✅ work rules linked"
-        fi
-
+        for rule in "$cursor_dotfiles/rules"/*.mdc; do
+            [ -f "$rule" ] || continue
+            name=$(basename "$rule")
+            link_dotfiles_file "$rule" "$cursor_home_dir/rules/$name" || return 1
+        done
         for backup in "$cursor_home_dir/rules"/*.mdc.pre-dotfiles; do
             [ -e "$backup" ] || [ -L "$backup" ] || continue
             target=${backup%.pre-dotfiles}
@@ -150,6 +93,7 @@ with open('$cursor_user_dir/settings.json', 'w') as f:
                 mv "$backup" "$target"
             fi
         done
+        echo "✅ rules linked"
     fi
 
     echo "✅ Cursor configuration setup complete"
@@ -181,7 +125,7 @@ install_extensions_from_file() {
     echo "  Installed: $installed, failed: $failed"
 }
 
-# Install Cursor extensions from extensions.txt (and extensions-work.txt if WORK_MACHINE=1)
+# Install Cursor extensions from extensions.txt
 install_cursor_extensions() {
     echo "Installing Cursor extensions..."
     script_dir=$(resolve_script_dir) || return 1
@@ -194,16 +138,10 @@ install_cursor_extensions() {
         return 1
     fi
 
-    # Install personal extensions
+    # Install extensions
     if [ -f "$script_dir/cursor/extensions.txt" ]; then
         echo "Installing personal extensions..."
         install_extensions_from_file "$script_dir/cursor/extensions.txt"
-    fi
-
-    # Install work extensions if WORK_MACHINE=1
-    if [ "$WORK_MACHINE" = "1" ] && [ -f "$script_dir/cursor/extensions-work.txt" ]; then
-        echo "Installing work extensions..."
-        install_extensions_from_file "$script_dir/cursor/extensions-work.txt"
     fi
 
     echo "✅ Extension installation complete"

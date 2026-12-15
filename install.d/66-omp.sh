@@ -170,15 +170,9 @@ setup_omp_config() {
 
     # Global rules: reuse the same generated aggregate opencode uses. omp appends
     # APPEND_SYSTEM.md to the system prompt.
-    omp_rules="$source_dir/../opencode/AGENTS.md"
-    if [ "${WORK_MACHINE:-}" = "1" ]; then
-        omp_rules="$source_dir/../opencode/AGENTS-work.md"
-    fi
     link_dotfiles_file \
-        "$omp_rules" \
-        "$agent_dir/APPEND_SYSTEM.md" \
         "$source_dir/../opencode/AGENTS.md" \
-        "$source_dir/../opencode/AGENTS-work.md" || return 1
+        "$agent_dir/APPEND_SYSTEM.md" || return 1
     configure_omp_defaults || return 1
 
     echo "✅ omp harness extension and global rules linked ($agent_dir)"
@@ -195,26 +189,6 @@ setup_omp_rtk() {
     else
         echo "ℹ️  RTK has no omp integration yet; omp shell output is not token-optimized"
     fi
-}
-
-setup_omp_mcp() {
-    if ! command -v python3 >/dev/null 2>&1; then
-        if [ "${WORK_MACHINE:-}" = "1" ] && omp_experiment_enabled; then
-            echo "Warning: OMP MCP setup requires python3"
-            return 1
-        fi
-        return 0
-    fi
-
-    script_dir=$(resolve_script_dir) || return 1
-    if [ "${WORK_MACHINE:-}" = "1" ]; then
-        omp_experiment_enabled || return 0
-        python3 "$script_dir/scripts/ensure_omp_mcp.py" && return 0
-    else
-        python3 "$script_dir/scripts/ensure_omp_mcp.py" --remove-all-profiles && return 0
-    fi
-    echo "Warning: OMP MCP setup failed"
-    return 1
 }
 
 version_at_least() {
@@ -315,10 +289,6 @@ setup_omp_integration() {
         return 1
     fi
     if ! install_omp || ! setup_omp_config; then
-        echo "⚠️  omp integration is incomplete; Herdr will fall back to OpenCode"
-        return 1
-    fi
-    if [ "${WORK_MACHINE:-}" = "1" ] && ! setup_omp_mcp; then
         echo "⚠️  omp integration is incomplete; Herdr will fall back to OpenCode"
         return 1
     fi

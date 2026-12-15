@@ -348,12 +348,12 @@ if FAKE_UNAME=Darwin herdr-remote workbox >/dev/null 2>&1; then
 fi
 [ ! -s "$SSH_LOG" ] || fail "SSH started without its native helper"
 : >"$HERDR_LOG"
-IS_ON_ONA= HERDR_REMOTE_OPENER_SERVER= OS=linux setup_herdr_opener_plugin >/dev/null
+HERDR_REMOTE_OPENER_SERVER= OS=linux setup_herdr_opener_plugin >/dev/null
 [ ! -s "$HERDR_LOG" ] || fail "plugin was linked outside a remote opener server"
 
 
 : >"$HERDR_LOG"
-IS_ON_ONA=true OS=linux setup_herdr_opener_plugin >/dev/null
+HERDR_REMOTE_OPENER_SERVER=1 OS=linux setup_herdr_opener_plugin >/dev/null
 assert_log "plugin link $ROOT/herdr/remote-opener" "$HERDR_LOG"
 
 printf '%s\n' "Herdr remote opener tests passed."

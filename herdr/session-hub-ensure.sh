@@ -1,6 +1,6 @@
 #!/bin/sh
-# Herdr launches and interactive shells repair the durable CDE supervisor after resume.
-if [ "${IS_ON_ONA:-}" = "true" ] || [ "${CURSOR_CLOUD:-}" = "1" ]; then
+# Herdr launches and interactive shells repair the durable supervisor after resume.
+if [ "${CURSOR_CLOUD:-}" = "1" ]; then
     hub_command="$HOME/.local/bin/omp-session-hub"
     if [ -x "$hub_command" ]; then
         launcher_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 0

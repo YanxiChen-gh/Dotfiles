@@ -27,7 +27,7 @@ if [[ -d "$MAIN/node_modules" && ! -d "$WT/node_modules" ]]; then
 fi
 
 # 2. Copy git-ignored local config that doesn't carry into a linked worktree.
-for rel in .claude/settings.local.json .dd-agent.env .env .env.local; do
+for rel in .claude/settings.local.json .env .env.local; do
   if [[ -f "$MAIN/$rel" && ! -e "$WT/$rel" ]]; then
     mkdir -p "$WT/$(dirname "$rel")"
     cp "$MAIN/$rel" "$WT/$rel" && echo "provision-worktree: copied $rel"

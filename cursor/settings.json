@@ -187,10 +187,5 @@
     "task.allowAutomaticTasks": "on",
     "vsicons.dontShowNewVersionMessage": true,
     "redhat.telemetry.enabled": false,
-    "dotnetAcquisitionExtension.existingDotnetPath": [],
-
-    "remote.SSH.remotePlatform": {
-        "*.gitpod.local": "linux",
-        "*.gitpod.remote": "linux"
-    }
+    "dotnetAcquisitionExtension.existingDotnetPath": []
 }

@@ -22,7 +22,7 @@ create_symlinks() {
 }
 
 # Install Neovim 0.11.3+ when missing or outdated. create_symlinks/setup_nvim_config
-# only link config - without this a fresh CDE has the config but no `nvim` to run it.
+# only link config - without this a fresh machine has the config but no `nvim` to run it.
 # Uses the official static build (distro apt lags); Homebrew on macOS.
 install_neovim() {
     if command -v nvim >/dev/null 2>&1 && \
@@ -193,39 +193,4 @@ setup_wezterm_config() {
     rm -f "$target_config"
     ln -s "$source_config" "$target_config"
     echo "✅ Linked WezTerm config: $target_config -> $source_config"
-}
-
-# Set the Ona account's login shell without replacing shells running commands.
-setup_ona_default_shell() {
-    bashrc="$HOME/.bashrc"
-    marker="# >>> dotfiles: default to zsh on Ona >>>"
-    if [ -f "$bashrc" ] && grep -qF "$marker" "$bashrc"; then
-        bashrc_tmp=$(mktemp) || return 1
-        if ! awk '
-            $0 == "# >>> dotfiles: default to zsh on Ona >>>" { skip = 1; next }
-            $0 == "# <<< dotfiles: default to zsh on Ona <<<" { skip = 0; next }
-            !skip { print }
-            END { if (skip) exit 1 }
-        ' "$bashrc" > "$bashrc_tmp" || ! cat "$bashrc_tmp" > "$bashrc"; then
-            rm -f "$bashrc_tmp"
-            return 1
-        fi
-        rm -f "$bashrc_tmp"
-        echo "✅ Removed the automatic Bash-to-Zsh switch from $bashrc"
-    fi
-
-    [ -n "${IS_ON_ONA:-}" ] || return 0
-    if ! command -v zsh >/dev/null 2>&1 && [ "$OS" = "linux" ]; then
-        install_from_apt "zsh"
-    fi
-    zsh_path=$(command -v zsh 2>/dev/null) || return 1
-    shell_user=$(id -un) || return 1
-    shell_account=$(getent passwd "$shell_user") || return 1
-    [ "${shell_account##*:}" != "$zsh_path" ] || return 0
-    if sudo -n chsh "$shell_user" --shell "$zsh_path" </dev/null; then
-        echo "✅ Login shell set to $zsh_path"
-    else
-        echo "Could not set the Ona login shell to $zsh_path." >&2
-        return 1
-    fi
 }

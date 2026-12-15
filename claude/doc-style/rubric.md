@@ -4,8 +4,7 @@ Single source of truth for how docs should read. Drives three things: the author
 (`SKILL.md`), the pre-sync reviewer (`reviewer.md`), and the eval judge (`eval/judge.md`).
 Change the style here and everything downstream follows.
 
-Scope: design docs, RFCs, specs, runbooks, playbooks - the local `.md` you later `gsync` to a
-Google Doc. Not PR descriptions (see `../pr-style/`).
+Scope: design docs, RFCs, specs, runbooks, playbooks. Not PR descriptions.
 
 ## The finding this encodes
 

@@ -14,7 +14,7 @@ setup_session_hub() {
     case "$OS" in
         macos) session_hub_role=gateway ;;
         linux)
-            if [ "${IS_ON_ONA:-}" != "true" ] && [ "${CURSOR_CLOUD:-}" != "1" ]; then
+            if [ "${CURSOR_CLOUD:-}" != "1" ]; then
                 return 0
             fi
             session_hub_role=hub

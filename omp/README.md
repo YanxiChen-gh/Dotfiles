@@ -39,8 +39,7 @@ first-party what opencode made us rebuild:
   OAuth. It resets any existing `enabledModels` allow-list so omp's full built-in
   catalog remains available. The catalog includes both `openai/gpt-6.1-sol`
   and `openai-codex/gpt-6.1-sol` in omp 18.4.4 or newer.
-  The module then runs the Herdr integration, registers RTK (best-effort),
-  and syncs the Glean MCP overlay.
+  The module then runs the Herdr integration and registers RTK (best-effort).
   OMP 18.12.5 or newer is required for automatic collaboration and host discovery.
   It also sets `collab.autoStart` to `control` so new OMP sessions publish
   control hosts for the phone session hub. Keep the hub on a trusted private
@@ -87,21 +86,15 @@ The opencode integration, mapped to its omp equivalent:
 | Herdr session/subagent/state sync | native `herdr integration install omp`; workspace title mirrored by the harness |
 | Same-session checkpoint/compaction | native auto-compaction |
 | Global rules (`AGENTS.md`) | `APPEND_SYSTEM.md` (linked) |
-| Skills: `~/.claude/skills` + `~/.agents/skills` (shared, advisor, Obsidian AI Platform) | **native** - omp's Claude + Agents providers read the same dirs |
-| Glean MCP overlay | native merge from `omp/mcp-servers-work.json` on work machines; exact managed entry removal from default and named profiles on personal machines |
+| Skills: `~/.claude/skills` + `~/.agents/skills` (shared, advisor) | **native** - omp's Claude + Agents providers read the same dirs |
 | RTK token-optimized shell output | `rtk init --agent omp` (best-effort; may be unsupported) |
 | Herdr workflow launch (`prefix+a`) | omp by default; `OMP_EXPERIMENT=0` selects OpenCode |
 | `opencode-claude-auth` (Anthropic SSO) | Native setup and `/login` |
-| `vanta-doc-discovery` work Glean adapter | **supported** - uses the active runtime's mounted Glean search and document-read tools; OpenCode aliases remain client-conditional |
 | `tui.jsonc` | not ported (cosmetic TUI prefs) |
 
 OMP discovers shared skills in `~/.claude/skills` and `~/.agents/skills`.
 The native Agent Hub owns subagent detail. Herdr remains the cross-workspace
 lifecycle view and does not duplicate omp's task list.
-
-On work machines, `auth-vanta-agents` reports OMP Glean and `slack-vanta`
-status without reading credential payloads. Run it yourself in a private
-terminal to repair missing auth; agents may run only `auth-vanta-agents --status`.
 
 ## Operational notes
 
@@ -141,7 +134,7 @@ Push-only requests do not start babysitting, and monitoring does not expand perm
 ## Try it in your real environment
 
 ```sh
-# 1. Install + link (on your Mac/Ona, where Herdr lives)
+# 1. Install + link (on your Mac, where Herdr lives)
 ./install.sh                      # runs install_omp + setup_omp_config + install_herdr_omp_integration
 
 # 2. Authenticate privately, then start omp with the configured Codex model.

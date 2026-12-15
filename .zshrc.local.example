@@ -6,10 +6,6 @@
 # If your Dotfiles repo is not auto-detected (~/.zshrc in repo, ~/.dotfiles, ~/Dotfiles, ~/Repos/Dotfiles):
 # export DOTFILES_DIR="$HOME/src/Dotfiles"
 
-# ------------------- Work Machine Flag ------------------------
-# Set this on work machines to enable work-specific config
-# export WORK_MACHINE=1
-
 # ------------------- API Keys ------------------------
 # Store sensitive keys here (never commit these!)
 # export LANGSMITH_API_KEY="sk-..."

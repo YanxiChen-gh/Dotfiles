@@ -1,6 +1,6 @@
 ---
 name: figma
-description: Use when configuring or authenticating Figma MCP in an Ona CDE, or when reading Figma designs through figma-mcp-cli.
+description: Use when configuring or authenticating Figma MCP, or when reading Figma designs through figma-mcp-cli.
 ---
 
 # Figma MCP
@@ -17,9 +17,9 @@ Run the non-authenticating installer when the wrapper is missing:
 
 The installer pins `mcp==1.22.0`, copies non-secret client metadata to `~/.config/mcp2cli-figma`, and leaves OAuth state in mcp2cli's private user cache.
 
-## Authentication in Ona
+## Authentication
 
-Agents never run a command that may print an OAuth URL. Ask the user to run this in a private CDE terminal:
+Agents never run a command that may print an OAuth URL. Ask the user to run this in a private terminal:
 
 ```bash
 figma-mcp-cli --list
@@ -27,7 +27,7 @@ figma-mcp-cli --list
 
 The user keeps it running and never shares its URL, redirect, code, or token. If the loopback callback is refused, they share only the callback port.
 
-**REQUIRED SUB-SKILL:** Use `ona-oauth-callback` to bridge that port. Never inspect or copy the OAuth cache.
+If the loopback callback is refused in a remote environment, forward the callback port to the user's machine with an approved mechanism. Never inspect or copy the OAuth cache.
 
 After the user confirms completion, verify access:
 

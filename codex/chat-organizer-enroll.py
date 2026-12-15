@@ -27,7 +27,7 @@ def write_json(path, value):
 def resolve_alias(host, declarations):
     identifier, display = host["hostId"], host.get("hostDisplayName")
     encoded = identifier.removeprefix("remote-ssh-discovered:") if identifier.startswith("remote-ssh-discovered:") else None
-    pattern = r"^([0-9a-f-]{36})\.(?:ona|gitpod)\.(?:environment|codex)$"
+    pattern = r"^([0-9a-f-]{36})\.[a-z0-9-]+\.(?:environment|codex)$"
     identity = re.fullmatch(pattern, display or "")
     candidates = set()
     for declaration in declarations:

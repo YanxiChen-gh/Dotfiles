@@ -348,90 +348,21 @@ assert config["ui"]["sidebar"]["agents"]["rows_by_agent"]["opencode"] == [
 ]
 PY
 
-CLAUDE="$TMP/claude.json"
 MCP="$CONFIG_DIR/mcp.json"
-cat >"$CLAUDE" <<'EOF'
-{
-  "mcpServers": {
-    "local_server": {
-      "type": "stdio",
-      "command": "uvx",
-      "args": ["example-mcp", "--token", "local-only", "--fallback", "${MISSING_ENV:-fallback-token}"],
-      "env": {"EXAMPLE_TOKEN": "local-only"}
-    },
-    "glean_default": {
-      "type": "streamable-http",
-      "url": "https://${MCP_HOST:-fallback.example.com}/mcp",
-      "headers": {"Authorization": "Bearer local-only"},
-      "oauth": {"clientId": "${MCP_CLIENT_ID}", "scopes": "tools:read tools:write"},
-      "timeout": 9000
-    },
-    "unsupported_server": {
-      "type": "http",
-      "url": "https://example.com/mcp",
-      "headersHelper": "get-dynamic-headers"
-    }
-  }
-}
-EOF
-
 cat >"$MCP" <<'EOF'
 {
   "mcp": {
-    "stale_server": {
-      "enabled": false
+    "example_default": {
+      "type": "remote",
+      "url": "https://{env:MCP_HOST}/mcp",
+      "enabled": true,
+      "headers": {"Authorization": "Bearer {env:EXAMPLE_TOKEN}"},
+      "oauth": {"clientId": "{env:MCP_CLIENT_ID}", "scope": "tools:read tools:write"},
+      "timeout": 9000
     }
   }
 }
 EOF
-
-python3 "$ROOT/scripts/sync_opencode_mcp_from_claude.py" \
-	--claude-json "$CLAUDE" \
-	--opencode-mcp "$MCP" >/dev/null 2>&1
-
-python3 - "$MCP" <<'PY'
-import json
-import os
-import stat
-import sys
-
-path = sys.argv[1]
-with open(path, encoding="utf-8") as file:
-    servers = json.load(file)["mcp"]
-
-assert servers == {"glean_default": {
-    "type": "remote",
-    "url": "https://{env:MCP_HOST:-fallback.example.com}/mcp",
-    "enabled": True,
-    "headers": {"Authorization": "Bearer {env:EXAMPLE_TOKEN}"},
-    "oauth": {
-        "clientId": "{env:MCP_CLIENT_ID}",
-        "scope": "tools:read tools:write",
-    },
-    "timeout": 9000,
-}}
-assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
-PY
-
-python3 - "$MCP.pre-authoritative-sync" <<'PY'
-import json
-import os
-import stat
-import sys
-
-path = sys.argv[1]
-with open(path, encoding="utf-8") as file:
-    assert "stale_server" in json.load(file)["mcp"]
-assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
-PY
-
-cp "$MCP" "$TMP/mcp-before.json"
-chmod 644 "$MCP"
-python3 "$ROOT/scripts/sync_opencode_mcp_from_claude.py" \
-	--claude-json "$CLAUDE" \
-	--opencode-mcp "$MCP" >/dev/null 2>&1
-cmp -s "$MCP" "$TMP/mcp-before.json" || fail "MCP sync is not idempotent"
-[ "$(stat -c '%a' "$MCP" 2>/dev/null || stat -f '%Lp' "$MCP")" = "600" ] || fail "MCP sync did not restore mode 0600"
 
 node --input-type=module - "$ROOT/opencode/plugins/dotfiles-harness.js" <<'JS'
 import assert from "node:assert/strict"
@@ -509,10 +440,10 @@ const hooks = await pluginModule.DotfilesHarnessPlugin(
 const config = {}
 await hooks.config(config)
 
-assert.deepEqual(Object.keys(config.mcp), ["glean_default"])
-assert.equal(config.mcp.glean_default.url, `https://${process.env.MCP_HOST}/mcp`)
-assert.equal(config.mcp.glean_default.headers.Authorization, `Bearer ${process.env.EXAMPLE_TOKEN}`)
-assert.equal(config.mcp.glean_default.oauth.clientId, process.env.MCP_CLIENT_ID)
+assert.deepEqual(Object.keys(config.mcp), ["example_default"])
+assert.equal(config.mcp.example_default.url, `https://${process.env.MCP_HOST}/mcp`)
+assert.equal(config.mcp.example_default.headers.Authorization, `Bearer ${process.env.EXAMPLE_TOKEN}`)
+assert.equal(config.mcp.example_default.oauth.clientId, process.env.MCP_CLIENT_ID)
 
 const system = []
 await hooks["experimental.chat.system.transform"]({ sessionID: "test-session" }, { system })
@@ -1516,18 +1447,6 @@ await outsideHerdrHooks.event(
 )
 assert.deepEqual(await titleLogLines(), [])
 JS
-
-printf '%s\n' '{"mcpServers": {}}' >"$CLAUDE"
-python3 "$ROOT/scripts/sync_opencode_mcp_from_claude.py" \
-	--claude-json "$CLAUDE" \
-	--opencode-mcp "$MCP" >/dev/null 2>&1
-python3 - "$MCP" <<'PY'
-import json
-import sys
-
-with open(sys.argv[1], encoding="utf-8") as file:
-    assert json.load(file) == {"mcp": {}}
-PY
 
 grep -q "OpenCode Global Instructions" "$CONFIG_DIR/AGENTS.md" || fail "generated rules are missing"
 

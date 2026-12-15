@@ -44,4 +44,3 @@ shd101wyy.markdown-preview-enhanced
 # Remote development
 anysphere.remote-ssh
 anysphere.remote-containers
-gitpod.gitpod-flex

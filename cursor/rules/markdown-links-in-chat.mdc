@@ -13,21 +13,21 @@ When outputting URLs in chat responses, always use markdown link syntax so they 
 ### Good
 
 ```
-Created PR: [#125862](https://github.com/VantaInc/obsidian/pull/125862)
+Created PR: [#123](https://github.com/example/repo/pull/123)
 
-See the [JIRA ticket](https://vanta.atlassian.net/browse/AIPLAT-106) for details.
+See the [JIRA ticket](https://example.atlassian.net/browse/PROJ-106) for details.
 
-[Test recording](https://www.loom.com/share/fb9c10cd1dc44af9a4353bb7919eff3a)
+[Test recording](https://www.loom.com/share/example)
 ```
 
 ### Bad
 
 ```
-Created PR: https://github.com/VantaInc/obsidian/pull/125862
+Created PR: https://github.com/example/repo/pull/123
 
-See the JIRA ticket at https://vanta.atlassian.net/browse/AIPLAT-106
+See the JIRA ticket at https://example.atlassian.net/browse/PROJ-106
 
-Test recording: https://www.loom.com/share/fb9c10cd1dc44af9a4353bb7919eff3a
+Test recording: https://www.loom.com/share/example
 ```
 
 ## Rationale

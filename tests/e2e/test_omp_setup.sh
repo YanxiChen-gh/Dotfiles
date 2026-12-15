@@ -547,7 +547,6 @@ rm -rf "$TMP/disabled-bin" "$TMP/disabled-agent"
   export HOME="$TMP/home"
   export PATH="$TMP/bin:/usr/bin:/bin"
   export OMP_EXPERIMENT=0
-  export WORK_MACHINE=1
   export OMP_GATE_LOG="$TMP/disabled-gate.log"
   export FAKE_INSTALL_ARGS="$TMP/disabled-install-args"
   export PI_INSTALL_DIR="$TMP/disabled-bin"
@@ -558,7 +557,6 @@ rm -rf "$TMP/disabled-bin" "$TMP/disabled-agent"
   install_omp
   setup_omp_config
   setup_omp_rtk
-  setup_omp_mcp
   install_herdr_omp_integration
 )
 [ ! -s "$TMP/disabled-gate.log" ] || {
@@ -570,39 +568,18 @@ rm -rf "$TMP/disabled-bin" "$TMP/disabled-agent"
   exit 1
 }
 
-# Personal setup removes only the exact Dotfiles-managed Glean definition.
-: > "$TMP/personal-gate.log"
-(
-  export HOME="$TMP/home"
-  export PATH="$TMP/bin:/usr/bin:/bin"
-  export OMP_EXPERIMENT=0
-  export WORK_MACHINE=0
-  export OMP_GATE_LOG="$TMP/personal-gate.log"
-  . "$ROOT/install.d/66-omp.sh"
-  resolve_script_dir() { printf '%s\n' "$ROOT"; }
-  setup_omp_mcp
-)
-[ "$(cat "$TMP/personal-gate.log")" = "python3 $ROOT/scripts/ensure_omp_mcp.py --remove-all-profiles" ] || {
-  echo "FAIL: personal setup did not remove the managed OMP Glean definition" >&2
-  exit 1
-}
-
 : > "$TMP/default-gate.log"
 (
   export HOME="$TMP/home"
   export PATH="$TMP/bin:/usr/bin:/bin"
-  export WORK_MACHINE=1
   unset OMP_EXPERIMENT
   export OMP_GATE_LOG="$TMP/default-gate.log"
   . "$ROOT/install.d/66-omp.sh"
   resolve_script_dir() { printf '%s\n' "$ROOT"; }
   setup_omp_rtk
-  setup_omp_mcp
   install_herdr_omp_integration
 )
 grep -F 'rtk init -g --agent omp --auto-patch' "$TMP/default-gate.log" >/dev/null
-grep -F "python3 $ROOT/scripts/ensure_omp_mcp.py" "$TMP/default-gate.log" >/dev/null
-! grep -F -- '--remove' "$TMP/default-gate.log" >/dev/null
 grep -F 'herdr integration install omp' "$TMP/default-gate.log" >/dev/null
 
 # Herdr readiness is published only after the full binary/config/integration
@@ -610,13 +587,11 @@ grep -F 'herdr integration install omp' "$TMP/default-gate.log" >/dev/null
 (
   export HOME="$TMP/home"
   export PI_CODING_AGENT_DIR="$TMP/readiness-agent"
-  export WORK_MACHINE=1
   unset OMP_EXPERIMENT
   . "$ROOT/install.d/66-omp.sh"
   install_omp() { return 0; }
   setup_omp_config() { mkdir -p "$PI_CODING_AGENT_DIR"; return 0; }
   install_herdr_omp_integration() { return 0; }
-  setup_omp_mcp() { return 0; }
   setup_omp_integration
 )
 [ -f "$TMP/readiness-agent/.dotfiles-ready" ] || {
@@ -626,66 +601,28 @@ grep -F 'herdr integration install omp' "$TMP/default-gate.log" >/dev/null
 if (
   export HOME="$TMP/home"
   export PI_CODING_AGENT_DIR="$TMP/readiness-agent"
-  export WORK_MACHINE=1
   unset OMP_EXPERIMENT
   . "$ROOT/install.d/66-omp.sh"
   install_omp() { return 0; }
   setup_omp_config() { return 0; }
-  setup_omp_mcp() { return 1; }
-  install_herdr_omp_integration() { return 0; }
+  install_herdr_omp_integration() { return 1; }
   setup_omp_integration
 ); then
-  echo "FAIL: omp setup accepted missing Glean MCP provisioning" >&2
+  echo "FAIL: omp setup accepted failed Herdr integration" >&2
   exit 1
 fi
 [ ! -e "$TMP/readiness-agent/.dotfiles-ready" ] || {
-  echo "FAIL: missing Glean MCP provisioning retained Herdr readiness" >&2
+  echo "FAIL: failed Herdr integration retained Herdr readiness" >&2
   exit 1
 }
-(
-  export HOME="$TMP/home"
-  export PI_CODING_AGENT_DIR="$TMP/readiness-agent"
-  export WORK_MACHINE=0
-  unset OMP_EXPERIMENT
-  . "$ROOT/install.d/66-omp.sh"
-  install_omp() { return 0; }
-  setup_omp_config() { return 0; }
-  setup_omp_mcp() { return 1; }
-  install_herdr_omp_integration() { return 0; }
-  setup_omp_integration
-)
-[ -f "$TMP/readiness-agent/.dotfiles-ready" ] || {
-  echo "FAIL: personal setup requires work Glean MCP provisioning" >&2
-  exit 1
-}
-grep -F 'if [ "${WORK_MACHINE:-}" != "1" ]; then' "$ROOT/install.sh" >/dev/null || {
-  echo "FAIL: personal OMP MCP cleanup is not dispatched by the installer" >&2
-  exit 1
-}
-grep -F '    setup_omp_mcp || true' "$ROOT/install.sh" >/dev/null || {
-  echo "FAIL: personal OMP MCP cleanup does not remain best effort" >&2
-  exit 1
-}
-if (
-  export PATH=/nonexistent
-  export WORK_MACHINE=1
-  unset OMP_EXPERIMENT
-  . "$ROOT/install.d/66-omp.sh"
-  setup_omp_mcp
-); then
-  echo "FAIL: work OMP MCP setup accepted a missing Python runtime" >&2
-  exit 1
-fi
 rm -rf "$TMP/marker-publication-agent"
 if (
   export HOME="$TMP/home"
   export PI_CODING_AGENT_DIR="$TMP/marker-publication-agent"
-  export WORK_MACHINE=1
   unset OMP_EXPERIMENT
   . "$ROOT/install.d/66-omp.sh"
   install_omp() { return 0; }
   setup_omp_config() { return 0; }
-  setup_omp_mcp() { return 0; }
   install_herdr_omp_integration() { return 0; }
   mkdir() { return 1; }
   setup_omp_integration
