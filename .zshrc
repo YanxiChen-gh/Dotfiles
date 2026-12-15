@@ -3,20 +3,6 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# Path to your Oh My Zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
-
-# Theme
-ZSH_THEME="devcontainers"
-
-# Plugins
-plugins=(git)
-
-# Disable auto-updates (managed manually)
-zstyle ':omz:update' mode disabled
-
-source $ZSH/oh-my-zsh.sh
-
 # ------------------- Antigen Setup ------------------------
 
 ANTIGEN="$HOME/.antigen.zsh"
